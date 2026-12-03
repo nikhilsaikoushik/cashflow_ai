@@ -1,0 +1,33 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyd
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Virtual environments
+venv/
+.venv/
+env/
+
+# Environment variables and secrets
+.env
+.env.*
+!.env.example
+
+# Node.js
+node_modules/
+dist/
+
+# Sensitive financial data
+*.pdf
+*.xlsx
+*.csv
+
+# IDE
+.vscode/
+
+# OS
+Thumbs.db
+.DS_Store
