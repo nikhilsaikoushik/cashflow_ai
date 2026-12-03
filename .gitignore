@@ -24,6 +24,9 @@ dist/
 *.pdf
 *.xlsx
 *.csv
+datasets/raw/
+datasets/processed/
+uploads/
 
 # IDE
 .vscode/
