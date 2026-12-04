@@ -18,6 +18,7 @@ from sqlalchemy.dialects.postgresql import UUID
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from backend.app.db.database import Base
+from backend.app.db.models.transaction_source import TransactionSource
 
 
 class StatementUpload(Base):
@@ -26,9 +27,9 @@ class StatementUpload(Base):
 
     __table_args__ = (
     UniqueConstraint(
-        "account_id",
+        "user_id",
         "file_hash",
-        name="uq_statement_account_file_hash"
+        name="uq_statement_user_file_hash"
     ),
     CheckConstraint(
         "period_end >= period_start",
@@ -42,11 +43,26 @@ class StatementUpload(Base):
         default=uuid.uuid4
     )
 
-    account_id: Mapped[uuid.UUID] = mapped_column(
+    # Statement owner
+    user_id: Mapped[uuid.UUID] = mapped_column(
         UUID(as_uuid=True),
-        ForeignKey("bank_accounts.id", ondelete="CASCADE"),
+        ForeignKey("users.id", ondelete="CASCADE"),
         nullable=False,
         index=True
+    )
+
+    # Associated bank account (optional for payment providers)
+    account_id: Mapped[uuid.UUID | None] = mapped_column(
+        UUID(as_uuid=True),
+        ForeignKey("bank_accounts.id", ondelete="SET NULL"),
+        nullable=True,
+        index=True
+    )
+
+    # Statement provider
+    provider: Mapped[str] = mapped_column(
+        String(30),
+        nullable=False
     )
 
     file_name: Mapped[str] = mapped_column(
@@ -92,6 +108,11 @@ class StatementUpload(Base):
         nullable=False
     )
 
-    bank_account: Mapped["BankAccount"] = relationship(
+    bank_account: Mapped["BankAccount | None"] = relationship(
         back_populates="statements"
+    )
+
+    sources: Mapped[list["TransactionSource"]] = relationship(
+    back_populates="statement",
+    cascade="all, delete-orphan"
     )

@@ -8,8 +8,12 @@ from backend.app.db.models.category import Category
 
 from backend.app.db.models.transaction import Transaction  
 
-from backend.app.db.models.statement_transaction import StatementTransaction 
-
 from backend.app.db.models.user_profile import UserProfile 
 
 from backend.app.db.models.transaction_feedback import TransactionFeedback
+
+from backend.app.db.models.transaction_source import TransactionSource
+
+from backend.app.db.models.transaction import Transaction
+
+from backend.app.db.models.transaction_source import TransactionSource

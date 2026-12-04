@@ -84,10 +84,16 @@ class BankAccount(Base):
 
     statements: Mapped[list["StatementUpload"]] = relationship(
     back_populates="bank_account",
-    cascade="all, delete-orphan"
 )
 
     transactions: Mapped[list["Transaction"]] = relationship(
     back_populates="bank_account",
-    cascade="all, delete-orphan"
 )
+
+    statements: Mapped[list["StatementUpload"]] = relationship(
+        back_populates="bank_account"
+    )
+
+    transactions: Mapped[list["Transaction"]] = relationship(
+        back_populates="bank_account"
+    )

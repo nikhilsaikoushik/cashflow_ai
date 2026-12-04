@@ -42,13 +42,22 @@ class Transaction(Base):
         default=uuid.uuid4
     )
 
-    # Source bank account
-    account_id: Mapped[uuid.UUID] = mapped_column(
+    # Transaction owner
+    user_id: Mapped[uuid.UUID] = mapped_column(
         UUID(as_uuid=True),
-        ForeignKey("bank_accounts.id", ondelete="CASCADE"),
+        ForeignKey("users.id", ondelete="CASCADE"),
         nullable=False,
         index=True
     )
+
+    # Associated bank account (optional)
+    account_id: Mapped[uuid.UUID | None] = mapped_column(
+        UUID(as_uuid=True),
+        ForeignKey("bank_accounts.id", ondelete="SET NULL"),
+        nullable=True,
+        index=True
+    )
+
 
     # Transaction category
     category_id: Mapped[uuid.UUID | None] = mapped_column(
@@ -56,12 +65,6 @@ class Transaction(Base):
         ForeignKey("categories.id", ondelete="SET NULL"),
         nullable=True,
         index=True
-    )
-
-    # Bank reference
-    bank_transaction_id: Mapped[str | None] = mapped_column(
-        String(100),
-        nullable=True
     )
 
     # Transaction information
@@ -99,13 +102,6 @@ class Transaction(Base):
         default="UNKNOWN"
     )
 
-    # Duplicate matching
-    fingerprint: Mapped[str | None] = mapped_column(
-        String(64),
-        nullable=True,
-        index=True
-    )
-
     # Timestamp
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True),
@@ -114,8 +110,13 @@ class Transaction(Base):
     )
 
     # Relationships
-    bank_account: Mapped["BankAccount"] = relationship(
+    bank_account: Mapped["BankAccount | None"] = relationship(
         back_populates="transactions"
     )
 
     category: Mapped["Category | None"] = relationship()
+
+    sources: Mapped[list["TransactionSource"]] = relationship(
+        back_populates="transaction",
+        cascade="all, delete-orphan"
+    )

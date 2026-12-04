@@ -11,3 +11,4 @@ pytest
 python-dotenv
 alembic
 pytest
+pytest-asyncio
