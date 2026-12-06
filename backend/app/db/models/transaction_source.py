@@ -12,7 +12,8 @@ from sqlalchemy import (
     ForeignKey,
     UniqueConstraint,
     CheckConstraint,
-    func
+    func,
+    text,
 )
 
 from sqlalchemy.dialects.postgresql import UUID
@@ -44,6 +45,21 @@ class TransactionSource(Base):
             "source_row_number IS NULL OR source_row_number > 0",
             name="check_source_row_number_positive"
         ),
+        CheckConstraint(
+            "resolution_status IN ('LINKED', 'PENDING_REVIEW', 'REJECTED')",
+            name="check_source_resolution_status"
+        ),
+        CheckConstraint(
+            """
+            (resolution_status = 'LINKED' AND transaction_id IS NOT NULL)
+            OR
+            (
+                resolution_status IN ('PENDING_REVIEW', 'REJECTED')
+                AND transaction_id IS NULL
+            )
+            """,
+            name="check_source_resolution_consistency"
+        ),
     )
 
     # Primary key
@@ -53,11 +69,11 @@ class TransactionSource(Base):
         default=uuid.uuid4
     )
 
-    # Canonical transaction
-    transaction_id: Mapped[uuid.UUID] = mapped_column(
+    # Canonical transaction (nullable until resolved)
+    transaction_id: Mapped[uuid.UUID | None] = mapped_column(
         UUID(as_uuid=True),
         ForeignKey("transactions.id", ondelete="CASCADE"),
-        nullable=False,
+        nullable=True,
         index=True
     )
 
@@ -123,11 +139,28 @@ class TransactionSource(Base):
         default="INR"
     )
 
-    # Source-level duplicate matching
+    # Duplicate-resolution information
     fingerprint: Mapped[str | None] = mapped_column(
         String(64),
         nullable=True,
         index=True
+    )
+
+    resolution_status: Mapped[str] = mapped_column(
+        String(20),
+        nullable=False,
+        default="LINKED",
+        server_default=text("'LINKED'")
+    )
+
+    match_status: Mapped[str | None] = mapped_column(
+        String(30),
+        nullable=True
+    )
+
+    match_explanation: Mapped[str | None] = mapped_column(
+        Text,
+        nullable=True
     )
 
     # Timestamp
@@ -138,17 +171,7 @@ class TransactionSource(Base):
     )
 
     # Relationships
-    transaction: Mapped["Transaction"] = relationship(
-        back_populates="sources"
-    )
-
-    statement: Mapped["StatementUpload"] = relationship(
-        back_populates="sources"
-    )
-
-    source_account: Mapped["BankAccount | None"] = relationship()
-    # Relationships
-    transaction: Mapped["Transaction"] = relationship(
+    transaction: Mapped["Transaction | None"] = relationship(
         back_populates="sources"
     )
 
