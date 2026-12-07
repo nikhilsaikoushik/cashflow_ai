@@ -89,11 +89,3 @@ class BankAccount(Base):
     transactions: Mapped[list["Transaction"]] = relationship(
     back_populates="bank_account",
 )
-
-    statements: Mapped[list["StatementUpload"]] = relationship(
-        back_populates="bank_account"
-    )
-
-    transactions: Mapped[list["Transaction"]] = relationship(
-        back_populates="bank_account"
-    )
