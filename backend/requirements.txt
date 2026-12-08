@@ -13,4 +13,5 @@ alembic
 pytest
 pytest-asyncio
 httpx2
-pwdlib[argon2] email-validator
+pwdlib[argon2] 
+email-validator
